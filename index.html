@@ -76,9 +76,23 @@ button:hover {
 <div class="content">
     <h1>Want to speak out your sadness?</h1>
     <h2>Come, let's talk. ♡</h2>
-    <button>Let's Talk ♡</button>
+    <button onclick="openDiary()">Let's Talk ♡</button>
 </div>
-
+<script>
+function openDiary() {
+    document.querySelector(".content").style.display = "none";
+    document.body.innerHTML += `
+        <div style="color:white;text-align:center;padding:40px;">
+            <h1>It's okay. Take your time. ♡</h1>
+            <textarea
+                placeholder="Write whatever your heart wants..."
+                style="width:80%;height:400px;padding:20px;
+                font-size:18px;background:#f5eee5;color:#333;">
+            </textarea>
+        </div>
+    `;
+}
+</script>
 </body>
 </html>
 
