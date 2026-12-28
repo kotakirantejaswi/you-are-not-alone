@@ -143,10 +143,11 @@ function openDiary() {
             .burn {
                 background: #873d32 !important;
             }
+
 .burning {
     position: relative;
     isolation: isolate;
-    animation: burnPaper 4s forwards;
+    animation: paperDisappear 5s forwards;
     pointer-events: none;
 }
 
@@ -154,17 +155,13 @@ function openDiary() {
     content: "";
     position: absolute;
     z-index: 5;
-    inset: -18px;
+    inset: -12px;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 10% 10%, #ffed68 0%, #ff7b00 25%, transparent 65%),
-        radial-gradient(ellipse at 90% 15%, #fff080 0%, #ff5100 30%, transparent 65%),
-        radial-gradient(ellipse at 10% 90%, #ffd34d 0%, #ff4500 30%, transparent 65%),
-        radial-gradient(ellipse at 90% 90%, #fff080 0%, #ff5700 30%, transparent 65%),
-        radial-gradient(ellipse at 50% 0%, #ffb000 0%, transparent 55%),
-        radial-gradient(ellipse at 50% 100%, #ff6900 0%, transparent 55%);
+        radial-gradient(ellipse, #fff7a0 0%, #ff9d00 25%, #f04408 50%, transparent 75%);
     filter: blur(9px);
-    animation: flameFlicker .18s infinite alternate;
+    clip-path: polygon(0 0, 18% 0, 10% 12%, 0 20%);
+    animation: fireSpread 5s forwards;
 }
 
 .burning::after {
@@ -174,54 +171,58 @@ function openDiary() {
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(ellipse at 0% 0%, #21140d 0%, transparent 28%),
-        radial-gradient(ellipse at 100% 0%, #21140d 0%, transparent 28%),
-        radial-gradient(ellipse at 0% 100%, #21140d 0%, transparent 28%),
-        radial-gradient(ellipse at 100% 100%, #21140d 0%, transparent 28%);
-    animation: charPaper 4s forwards;
+        radial-gradient(ellipse at 0% 0%, #211008 0%, transparent 30%),
+        radial-gradient(ellipse at 15% 15%, #321609 0%, transparent 25%);
+    animation: charSpread 5s forwards;
 }
 
-@keyframes flameFlicker {
-    from {
-        opacity: .65;
-        transform: scale(1);
-        filter: blur(7px);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1.04);
-        filter: blur(12px);
-    }
-}
-
-@keyframes charPaper {
-    0% { opacity: 0; }
-    30% { opacity: .5; }
-    65% { opacity: .9; }
-    100% { opacity: 1; }
-}
-
-@keyframes burnPaper {
+@keyframes fireSpread {
     0% {
+        clip-path: polygon(0 0, 18% 0, 10% 12%, 0 20%);
         opacity: 1;
-        filter: brightness(1);
-        clip-path: inset(0);
     }
-    35% {
-        filter: sepia(1) brightness(1.2);
-        clip-path: inset(5%);
+    25% {
+        clip-path: polygon(0 0, 65% 0, 40% 25%, 0 50%);
     }
-    70% {
-        filter: sepia(1) brightness(1.5);
-        clip-path: inset(30%);
+    50% {
+        clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 45%, 100% 65%, 55% 100%, 0 100%);
+    }
+    75% {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+        opacity: 1;
     }
     100% {
         opacity: 0;
-        filter: brightness(2);
-        clip-path: inset(50%);
-        transform: scale(.7);
     }
 }
+
+@keyframes charSpread {
+    0% { opacity: 0; }
+    30% { opacity: .5; }
+    60% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes paperDisappear {
+    0% {
+        opacity: 1;
+        filter: brightness(1);
+        transform: rotate(0);
+    }
+    50% {
+        filter: sepia(1) brightness(.7);
+    }
+    85% {
+        filter: sepia(1) brightness(.4);
+        transform: rotate(2deg) scale(.95);
+    }
+    100% {
+        opacity: 0;
+        filter: brightness(0);
+        transform: scale(.8);
+    }
+}
+
 
             
  
