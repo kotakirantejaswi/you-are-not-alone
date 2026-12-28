@@ -80,43 +80,216 @@ button:hover {
 </div>
 
 <script>
+
 function openDiary() {
-    const home = document.querySelector(".content");
-    home.style.display = "none";
+    document.querySelector(".content").style.display = "none";
+
+    let pages = [""];
+    let currentPage = 0;
 
     const diary = document.createElement("div");
     diary.id = "diaryScreen";
 
-    diary.style.cssText = `
-        min-height: 100vh;
-        padding: 40px 20px;
-        text-align: center;
-        background: #101923;
-        color: white;
-    `;
-
     diary.innerHTML = `
-        <h1>It's okay. Take your time. ♡</h1>
-        <p>Your feelings deserve a place.</p>
-
-        <textarea
-            placeholder="Write whatever your heart wants..."
-            style="
-                width: 90%;
-                max-width: 850px;
-                height: 450px;
-                padding: 25px;
-                font-size: 18px;
-                background: #f5eee5;
-                color: #333;
-                border-radius: 8px;
+        <style>
+            #diaryScreen {
+                min-height: 100vh;
+                padding: 35px 15px;
+                text-align: center;
+                background: #101923;
+                color: white;
                 font-family: Georgia, serif;
-            "
-        ></textarea>
+            }
+
+            .paper {
+                position: relative;
+                width: 90%;
+                max-width: 750px;
+                min-height: 480px;
+                margin: 25px auto;
+                padding: 35px;
+                background: #f5eddf;
+                color: #39312b;
+                box-shadow: 0 12px 35px #0009;
+                border-radius: 3px;
+                transition: 0.3s;
+            }
+
+            .paper textarea {
+                width: 100%;
+                height: 400px;
+                resize: vertical;
+                border: none;
+                outline: none;
+                background: repeating-linear-gradient(
+                    transparent,
+                    transparent 31px,
+                    #c9bba9 32px
+                );
+                color: #39312b;
+                font: 18px/32px Georgia, serif;
+            }
+
+            .diary-buttons button {
+                padding: 12px 22px;
+                margin: 7px;
+                border: 1px solid #c8a98b;
+                border-radius: 25px;
+                background: #263442;
+                color: white;
+                cursor: pointer;
+            }
+
+            .burn {
+                background: #873d32 !important;
+            }
+
+            .burning {
+                animation: burnPaper 3.5s forwards;
+                transform-origin: center;
+                pointer-events: none;
+            }
+
+            @keyframes burnPaper {
+                0% {
+                    filter: brightness(1);
+                    opacity: 1;
+                    clip-path: inset(0);
+                }
+                40% {
+                    filter: sepia(1) brightness(1.2);
+                    clip-path: inset(8% 5% 8% 5%);
+                }
+                75% {
+                    filter: sepia(1) brightness(1.7);
+                    clip-path: inset(30% 25% 30% 25%);
+                    transform: rotate(2deg);
+                }
+                100% {
+                    opacity: 0;
+                    filter: brightness(2);
+                    clip-path: inset(50%);
+                    transform: scale(.7) rotate(5deg);
+                }
+            }
+
+            .warrior {
+                padding: 50px 20px;
+                animation: appear 2s ease;
+            }
+
+            .warrior h1 {
+                color: #f1c99e;
+                font-size: 38px;
+                margin-bottom: 25px;
+            }
+
+            .warrior p {
+                max-width: 650px;
+                margin: auto;
+                font-size: 21px;
+                line-height: 1.8;
+            }
+
+            @keyframes appear {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        </style>
+
+        <h1>Let your heart speak. ♡</h1>
+        <p>This space is yours. Take your time.</p>
+
+        <div class="paper" id="paper">
+            <textarea id="writing"
+                placeholder="Dear heart, write whatever you feel..."></textarea>
+        </div>
+
+        <p id="pageNumber">Page 1</p>
+
+        <div class="diary-buttons">
+            <button id="previous">← Previous</button>
+            <button id="next">Next →</button>
+            <button id="add">+ Add Page</button>
+        </div>
+
+        <div class="diary-buttons">
+            <button class="burn" id="burn">🔥 Burn It Up</button>
+        </div>
     `;
 
     document.body.appendChild(diary);
+
+    const writing = diary.querySelector("#writing");
+    const paper = diary.querySelector("#paper");
+
+    function savePage() {
+        pages[currentPage] = writing.value;
+    }
+
+    function showPage() {
+        writing.value = pages[currentPage];
+        diary.querySelector("#pageNumber").textContent =
+            `Page ${currentPage + 1} of ${pages.length}`;
+    }
+
+    diary.querySelector("#previous").onclick = () => {
+        savePage();
+        if (currentPage > 0) {
+            currentPage--;
+            showPage();
+        }
+    };
+
+    diary.querySelector("#next").onclick = () => {
+        savePage();
+        if (currentPage < pages.length - 1) {
+            currentPage++;
+            showPage();
+        }
+    };
+
+    diary.querySelector("#add").onclick = () => {
+        savePage();
+        pages.push("");
+        currentPage = pages.length - 1;
+        showPage();
+        writing.focus();
+    };
+
+    diary.querySelector("#burn").onclick = () => {
+        savePage();
+
+        if (!confirm("Are you ready to let these feelings go? This permanently erases your pages.")) {
+            return;
+        }
+
+        diary.querySelector(".diary-buttons").style.display = "none";
+        diary.querySelectorAll(".diary-buttons").forEach(
+            button => button.style.display = "none"
+        );
+
+        paper.classList.add("burning");
+
+        setTimeout(() => {
+            diary.innerHTML = `
+                <div class="warrior">
+                    <h1>It's okay. ♡</h1>
+                    <h1>You are a warrior.</h1>
+                    <p>
+                        This was one of your battles,
+                        and it gave you experience to face
+                        more battles in the future.
+                    </p>
+                    <p style="margin-top:25px;color:#d9b99a;">
+                        Take a breath. You made it through this moment. ❤️
+                    </p>
+                </div>
+            `;
+        }, 3600);
+    };
 }
+
 </script>
 </body>
 </html>
