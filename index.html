@@ -78,21 +78,47 @@ button:hover {
     <h2>Come, let's talk. ♡</h2>
     <button onclick="openDiary()">Let's Talk ♡</button>
 </div>
+
 <script>
 function openDiary() {
-    document.querySelector(".content").style.display = "none";
-    document.body.innerHTML += `
-        <div style="color:white;text-align:center;padding:40px;">
-            <h1>It's okay. Take your time. ♡</h1>
-            <textarea
-                placeholder="Write whatever your heart wants..."
-                style="width:80%;height:400px;padding:20px;
-                font-size:18px;background:#f5eee5;color:#333;">
-            </textarea>
-        </div>
+    const home = document.querySelector(".content");
+    home.style.display = "none";
+
+    const diary = document.createElement("div");
+    diary.id = "diaryScreen";
+
+    diary.style.cssText = `
+        min-height: 100vh;
+        padding: 40px 20px;
+        text-align: center;
+        background: #101923;
+        color: white;
     `;
+
+    diary.innerHTML = `
+        <h1>It's okay. Take your time. ♡</h1>
+        <p>Your feelings deserve a place.</p>
+
+        <textarea
+            placeholder="Write whatever your heart wants..."
+            style="
+                width: 90%;
+                max-width: 850px;
+                height: 450px;
+                padding: 25px;
+                font-size: 18px;
+                background: #f5eee5;
+                color: #333;
+                border-radius: 8px;
+                font-family: Georgia, serif;
+            "
+        ></textarea>
+    `;
+
+    document.body.appendChild(diary);
 }
 </script>
 </body>
 </html>
+
 
