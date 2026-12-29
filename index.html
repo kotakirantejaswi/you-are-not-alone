@@ -144,85 +144,27 @@ function openDiary() {
                 background: #873d32 !important;
             }
 
+
 .burning {
     position: relative;
-    isolation: isolate;
-    animation: paperDisappear 5s forwards;
+    overflow: hidden;
+    animation: paperFade 5s forwards;
     pointer-events: none;
 }
 
-.burning::before {
-    content: "";
-    position: absolute;
-    z-index: 5;
-    inset: -12px;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse, #fff7a0 0%, #ff9d00 25%, #f04408 50%, transparent 75%);
-    filter: blur(9px);
-    clip-path: polygon(0 0, 18% 0, 10% 12%, 0 20%);
-    animation: fireSpread 5s forwards;
-}
-
-.burning::after {
-    content: "";
-    position: absolute;
-    z-index: 4;
-    inset: 0;
-    pointer-events: none;
-    background:
-        radial-gradient(ellipse at 0% 0%, #211008 0%, transparent 30%),
-        radial-gradient(ellipse at 15% 15%, #321609 0%, transparent 25%);
-    animation: charSpread 5s forwards;
-}
-
-@keyframes fireSpread {
-    0% {
-        clip-path: polygon(0 0, 18% 0, 10% 12%, 0 20%);
-        opacity: 1;
-    }
-    25% {
-        clip-path: polygon(0 0, 65% 0, 40% 25%, 0 50%);
-    }
-    50% {
-        clip-path: polygon(0 0, 100% 0, 100% 25%, 75% 45%, 100% 65%, 55% 100%, 0 100%);
-    }
-    75% {
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-    }
-}
-
-@keyframes charSpread {
-    0% { opacity: 0; }
-    30% { opacity: .5; }
-    60% { opacity: 1; }
+@keyframes paperFade {
+    0% { opacity: 1; }
     100% { opacity: 0; }
 }
 
-@keyframes paperDisappear {
-    0% {
-        opacity: 1;
-        filter: brightness(1);
-        transform: rotate(0);
-    }
-    50% {
-        filter: sepia(1) brightness(.7);
-    }
-    85% {
-        filter: sepia(1) brightness(.4);
-        transform: rotate(2deg) scale(.95);
-    }
-    100% {
-        opacity: 0;
-        filter: brightness(0);
-        transform: scale(.8);
-    }
+#fireCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 9999;
+    pointer-events: none;
 }
-
 
             
  
