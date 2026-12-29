@@ -148,8 +148,9 @@ function openDiary() {
 .burning {
     position: relative;
     overflow: hidden;
-    animation: paperFade 5s forwards;
+    animation: none !important;
     pointer-events: none;
+    
 }
 
 @keyframes paperFade {
@@ -258,21 +259,135 @@ function openDiary() {
         writing.focus();
     };
 
-    diary.querySelector("#burn").onclick = () => {
-        savePage();
+   
+diary.querySelector("#burn").onclick = () => {
+    savePage();
 
-        if (!confirm("Are you ready to let these feelings go? This permanently erases your pages.")) {
-            return;
+    if (!confirm("Are you ready to let these feelings go? Your pages will be erased.")) {
+        return;
+    }
+
+    diary.querySelectorAll(".diary-buttons").forEach(
+        b => b.style.display = "none"
+    );
+
+    const canvas = document.createElement("canvas");
+    canvas.style.cssText = `
+        position:absolute;
+        inset:0;
+        width:100%;
+        height:100%;
+        z-index:20;
+        pointer-events:none;
+    `;
+
+    paper.style.position = "relative";
+    paper.style.animation = "none";
+    paper.appendChild(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const w = paper.clientWidth;
+    const h = paper.clientHeight;
+
+    canvas.width = w * devicePixelRatio;
+    canvas.height = h * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+
+    let start = null;
+    let sparks = [];
+
+    function drawFire(timestamp) {
+        if (!start) start = timestamp;
+
+        const progress = Math.min((timestamp - start) / 5000, 1);
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Irregular burning front moving across the paper
+        const front = progress * (w + h) * 0.65;
+
+        ctx.save();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+
+        for (let y = 0; y <= h; y += 5) {
+            const x = front - y * 0.65 +
+                Math.sin(y * 0.08 + timestamp * 0.008) * 16 +
+                Math.sin(y * 0.19 + timestamp * 0.004) * 8;
+
+            ctx.lineTo(Math.max(0, Math.min(w, x)), y);
         }
 
-        diary.querySelector(".diary-buttons").style.display = "none";
-        diary.querySelectorAll(".diary-buttons").forEach(
-            button => button.style.display = "none"
-        );
+        ctx.lineTo(0, h);
+        ctx.closePath();
 
-        paper.classList.add("burning");
+        const gradient = ctx.createLinearGradient(0, 0, w, h);
+        gradient.addColorStop(0, "#160c08");
+        gradient.addColorStop(0.7, "#352016");
+        gradient.addColorStop(1, "#090909");
 
-        setTimeout(() => {
+        ctx.fillStyle = gradient;
+        ctx.fill();
+
+        ctx.restore();
+
+        // Moving flame tongues along the burning edge
+        for (let i = 0; i < 24; i++) {
+            const y = (i / 24) * h;
+            const x = front - y * 0.65 +
+                Math.sin(y * 0.08 + timestamp * 0.008) * 16;
+
+            if (x < 0 || x > w) continue;
+
+            const flameHeight = 15 + Math.random() * 35;
+            const flameWidth = 7 + Math.random() * 15;
+
+            const flame = ctx.createRadialGradient(
+                x, y, 1, x, y, flameHeight
+            );
+
+            flame.addColorStop(0, "#fff7a0");
+            flame.addColorStop(0.3, "#ffbd27");
+            flame.addColorStop(0.65, "#ff4b08");
+            flame.addColorStop(1, "transparent");
+
+            ctx.fillStyle = flame;
+            ctx.beginPath();
+            ctx.ellipse(
+                x, y, flameWidth, flameHeight,
+                Math.sin(timestamp * 0.01 + i) * 0.3,
+                0, Math.PI * 2
+            );
+            ctx.fill();
+        }
+
+        // Floating sparks
+        if (Math.random() < 0.7) {
+            sparks.push({
+                x: front,
+                y: Math.random() * h,
+                life: 1,
+                size: 1 + Math.random() * 3
+            });
+        }
+
+        sparks.forEach(s => {
+            s.x += Math.random() * 3 - 1;
+            s.y -= 1 + Math.random() * 2;
+            s.life -= 0.025;
+
+            ctx.fillStyle = `rgba(255, ${100 + Math.random()*120}, 20, ${Math.max(0,s.life)})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        sparks = sparks.filter(s => s.life > 0);
+
+        if (progress < 1) {
+            requestAnimationFrame(drawFire);
+        } else {
             diary.innerHTML = `
                 <div class="warrior">
                     <h1>It's okay. ♡</h1>
@@ -283,13 +398,16 @@ function openDiary() {
                         more battles in the future.
                     </p>
                     <p style="margin-top:25px;color:#d9b99a;">
-                        Take a breath. You made it through this moment. 
+                        Take a breath. You made it through this moment. ❤️
                     </p>
                 </div>
             `;
-        }, 3600);
-    };
-}
+        }
+    }
+
+    requestAnimationFrame(drawFire);
+};
+
 
 </script>
 </body>
